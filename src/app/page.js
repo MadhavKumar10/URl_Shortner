@@ -225,7 +225,7 @@ export default function Home() {
               <div className="text-xs text-blue-700 space-y-1">
                 <p><span className="font-medium">Long URL:</span> https://example.com/very-long-path</p>
                 <p><span className="font-medium">Custom Code:</span> mypage</p>
-                <p><span className="font-medium">Short URL:</span> http://localhost:3000/mypage</p>
+                <p><span className="font-medium">Short URL:</span> https://url-shortner-theta-green.vercel.app/mypage</p>
               </div>
             </div>
           </div>

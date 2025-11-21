@@ -89,7 +89,7 @@ app.post('/api/shorten', async (req, res) => {
     res.json({
       originalUrl,
       shortCode,
-      shortUrl: `${process.env.BASE_URL || 'http://localhost:3000'}/${shortCode}`,
+      shortUrl: `${process.env.BASE_URL}/${shortCode}`,
     });
   } catch (error) {
     console.error('Error shortening URL:', error);
