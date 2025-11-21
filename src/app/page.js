@@ -8,14 +8,12 @@ export default function Home() {
   const [shortenedUrl, setShortenedUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    // Validate custom code format
     if (customCode && !/^[a-zA-Z0-9_-]+$/.test(customCode)) {
       setError('Custom code can only contain letters, numbers, hyphens, and underscores');
       setLoading(false);
@@ -37,7 +35,7 @@ export default function Home() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to shorten URL');
+        throw new Error(data.error || 'Something went wrong');
       }
 
       setShortenedUrl(data);
@@ -50,114 +48,189 @@ export default function Home() {
     }
   };
 
-  const copyToClipboard = async () => {
-    if (shortenedUrl) {
-      try {
-        await navigator.clipboard.writeText(shortenedUrl.shortUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      } catch (err) {
-        setError('Failed to copy to clipboard');
-      }
+  const copyToClipboard = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('Copied to clipboard!');
+    } catch (err) {
+      alert('Failed to copy');
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600 py-12 px-4">
-      <div className="max-w-md mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8 text-white">
-          <h1 className="text-4xl font-bold mb-2">URL Shortener</h1>
-          <p className="text-lg">Make your links shorter</p>
+    <div className="min-h-screen bg-gray-100">
+      <header className="bg-white shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold text-gray-800">URL Shortener</h1>
+          <p className="text-gray-600 text-sm">Make your links shorter and easier to share</p>
         </div>
+      </header>
 
-        {/* Form */}
-        <div className="bg-white rounded-2xl shadow-2xl p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Enter Long URL
-              </label>
-              <input
-                type="url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://www.google.com/search?q=amazon"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Custom Short Code (optional)
-              </label>
-              <input
-                type="text"
-                value={customCode}
-                onChange={(e) => setCustomCode(e.target.value)}
-                placeholder="amazon"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Letters, numbers, hyphens, and underscores only
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {loading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Shortening...
-                </span>
-              ) : (
-                'Shorten URL'
-              )}
-            </button>
-          </form>
-
-          {error && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-red-800 text-sm">{error}</p>
-            </div>
-          )}
-
-          {shortenedUrl && (
-            <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-green-800 font-medium mb-2">✅ Short URL created!</p>
-              <div className="flex items-center space-x-2">
-                <a
-                  href={shortenedUrl.shortUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline break-all flex-1"
-                >
-                  {shortenedUrl.shortUrl}
-                </a>
-                <button
-                  onClick={copyToClipboard}
-                  className="flex items-center space-x-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                  </svg>
-                  <span>{copied ? 'Copied!' : 'Copy'}</span>
-                </button>
+      <main className="max-w-4xl mx-auto px-4 py-8">
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">Shorten a URL</h2>
+            
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Enter your long URL
+                </label>
+                <input
+                  type="url"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://example.com/very-long-url"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  required
+                />
               </div>
-              <p className="text-gray-600 text-xs mt-2">
-                Original: <span className="text-gray-800">{shortenedUrl.originalUrl}</span>
-              </p>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Custom code (optional)
+                </label>
+                <input
+                  type="text"
+                  value={customCode}
+                  onChange={(e) => setCustomCode(e.target.value)}
+                  placeholder="my-link"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Use letters, numbers, hyphens, or underscores
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? 'Shortening...' : 'Shorten URL'}
+              </button>
+            </form>
+
+            {error && (
+              <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                <p className="text-red-700 text-sm">{error}</p>
+              </div>
+            )}
+
+            {shortenedUrl && (
+              <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-md">
+                <p className="text-green-700 font-medium mb-2">Success! Your short URL:</p>
+                
+                <div className="flex items-center space-x-2 mb-3">
+                  <a
+                    href={shortenedUrl.shortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline font-medium break-all flex-1"
+                  >
+                    {shortenedUrl.shortUrl}
+                  </a>
+                  <button
+                    onClick={() => copyToClipboard(shortenedUrl.shortUrl)}
+                    className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
+                  >
+                    Copy
+                  </button>
+                </div>
+
+                <p className="text-gray-600 text-sm">
+                  Original URL: {shortenedUrl.originalUrl}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">How It Works</h2>
+            
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-sm font-bold">1</span>
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-800">Paste Your URL</h3>
+                  <p className="text-gray-600 text-sm mt-1">
+                    Copy and paste any long URL you want to shorten.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-sm font-bold">2</span>
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-800">Add Custom Code</h3>
+                  <p className="text-gray-600 text-sm mt-1">
+                    Optionally create a custom ending for your short URL.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-sm font-bold">3</span>
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-800">Get Short Link</h3>
+                  <p className="text-gray-600 text-sm mt-1">
+                    We create a short URL that redirects to your original link.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-white text-sm font-bold">4</span>
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-800">Share Everywhere</h3>
+                  <p className="text-gray-600 text-sm mt-1">
+                    Use your short URL in messages, social media, or anywhere.
+                  </p>
+                </div>
+              </div>
             </div>
-          )}
+
+            <div className="mt-6 pt-4 border-t border-gray-200">
+              <h3 className="font-medium text-gray-800 mb-3">Features</h3>
+              <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-500">✓</span>
+                  <span>Fast & Simple</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-500">✓</span>
+                  <span>Custom URLs</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-500">✓</span>
+                  <span>No Signup</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-green-500">✓</span>
+                  <span>Secure</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 p-3 bg-blue-50 rounded-md">
+              <h4 className="font-medium text-blue-800 text-sm mb-2">Example</h4>
+              <div className="text-xs text-blue-700 space-y-1">
+                <p><span className="font-medium">Long URL:</span> https://example.com/very-long-path</p>
+                <p><span className="font-medium">Custom Code:</span> mypage</p>
+                <p><span className="font-medium">Short URL:</span> http://localhost:3000/mypage</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
